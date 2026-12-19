@@ -173,6 +173,21 @@ class TestPlot(unittest.TestCase):
             cbar = 1
             heatmap(X, cbar=cbar)
 
+    def test_heatmap_missing_inner_groups(self):
+        ax = heatmap(
+            np.eye(4),
+            inner_hier_labels=["a", "b", "b", "c"],
+            outer_hier_labels=["one", "one", "two", "two"],
+            cbar=False,
+        )
+        try:
+            top, left = ax.figure.axes[1:3]
+            expected = ["b", "a", "b", "c"]
+            self.assertEqual([t.get_text() for t in top.get_xticklabels()], expected)
+            self.assertEqual([t.get_text() for t in left.get_yticklabels()], expected)
+        finally:
+            plt.close(ax.figure)
+
     def test_heatmap_output(self):
         """
         simple function to see if plot is made without errors

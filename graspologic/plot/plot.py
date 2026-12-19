@@ -1609,7 +1609,9 @@ def _plot_groups(
     inner_freq, inner_freq_cumsum, outer_freq, outer_freq_cumsum = _get_freqs(
         inner_labels_arr, outer_labels_arr
     )
-    inner_unique, _ = _unique_like(inner_labels_arr)
+    # Each observed group starts at a boundary, even when outer groups
+    # contain different subsets of the inner labels.
+    inner_names = inner_labels_arr[inner_freq_cumsum[:-1].astype(int)]
     outer_unique, _ = _unique_like(outer_labels_arr)
 
     n_verts = graph.shape[0]
@@ -1647,7 +1649,7 @@ def _plot_groups(
     ax.figure.add_axes(ax_x)  # type: ignore
     _plot_brackets(
         ax_x,
-        np.tile(inner_unique, len(outer_unique)),
+        inner_names,
         inner_tick_loc,
         inner_tick_width,
         curve,
@@ -1661,7 +1663,7 @@ def _plot_groups(
     ax.figure.add_axes(ax_y)  # type: ignore
     _plot_brackets(
         ax_y,
-        np.tile(inner_unique, len(outer_unique)),
+        inner_names,
         inner_tick_loc,
         inner_tick_width,
         curve,
